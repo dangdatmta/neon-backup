@@ -1,0 +1,32 @@
+name: Neon DB Backup to Google Drive
+
+on:
+  schedule:
+    - cron: '0 18 * * *'  # 1h sáng giờ VN (UTC+7)
+  workflow_dispatch:  # cho phép chạy tay để test
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Install rclone
+        run: curl https://rclone.org/install.sh | sudo bash
+
+      - name: Setup rclone config
+        run: |
+          mkdir -p ~/.config/rclone
+          echo "${{ secrets.RCLONE_CONFIG }}" > ~/.config/rclone/rclone.conf
+
+      - name: Dump database
+        run: |
+          pg_dump -Fc -v -d "${{ secrets.NEON_DATABASE_URL }}" -f backup-$(date +%F).dump
+
+      - name: Upload to Google Drive
+        run: |
+          rclone copy backup-*.dump drive:neon-backups/ --progress
+
+      - name: Cleanup local file
+        run: rm -f backup-*.dump

@@ -2,8 +2,8 @@ name: Neon DB Backup to Google Drive
 
 on:
   schedule:
-    - cron: '0 18 * * *'  # 1h sáng giờ VN (UTC+7)
-  workflow_dispatch:  # cho phép chạy tay để test
+    - cron: '0 18 * * *'
+  workflow_dispatch:
 
 jobs:
   backup:

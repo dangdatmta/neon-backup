@@ -32,7 +32,7 @@ jobs:
       - name: Dump database
         run: |
           DB_URL=$(echo "${{ secrets.NEON_DATABASE_URL }}" | tr -d '\n\r')
-          pg_dump -Fc -v -d "$DB_URL" -f backup-$(date +%F).dump
+          pg_dump -Fc -v -d "$DB_URL" -f backup-$(date +%F-%H-%M-%S).dump
 
       - name: Upload to Google Drive
         run: |
